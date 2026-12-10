@@ -105,8 +105,12 @@ else
 
     <footer class="ayuda-portal-footer">
         <div class="ayuda-portal-footer-inner">
-            <p>¿No encontrás lo que buscás?</p>
-            <a asp-page="/Cuenta/Login" class="boton-primario">Abrí un ticket →</a>
+            <p>¿No encontraste lo que buscabas?</p>
+            <p class="ayuda-footer-subtitulo">Podés abrir un ticket sin iniciar sesión o hacerlo con tu cuenta para hacer seguimiento.</p>
+            <div class="ayuda-footer-acciones">
+                <a asp-page="/Tickets/Publico" class="boton-secundario">Abrir ticket sin cuenta</a>
+                <a asp-page="/Cuenta/Login" class="boton-primario">Iniciar sesión y abrir ticket</a>
+            </div>
         </div>
     </footer>
 

@@ -2396,33 +2396,8 @@ details[open] > .ayuda-pregunta::after { transform: rotate(-180deg); }
 .ticket-publico-num { font-size: 16px; color: var(--color-texto); margin: 0 0 8px; }
 .ticket-publico-info { font-size: 14px; color: var(--color-texto-suave); margin: 0 0 24px; }
 
-/* CTA "abrir ticket" al pie del portal KB */
-.kb-cta-ticket {
-    background: linear-gradient(135deg, #f0f7ff 0%, #e8f0ff 100%);
-    border: 1px solid var(--color-borde);
-    border-radius: 12px;
-    margin: 32px 0 0;
-    padding: 32px 24px;
-    text-align: center;
-}
-.kb-cta-ticket-inner { max-width: 480px; margin: 0 auto; }
-.kb-cta-titulo { font-size: 18px; font-weight: 700; color: var(--color-texto); margin: 0 0 8px; }
-.kb-cta-descripcion { font-size: 14px; color: var(--color-texto-suave); margin: 0 0 20px; }
-.kb-cta-boton {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--color-primario);
-    color: #fff;
-    border-radius: 8px;
-    padding: 10px 22px;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: background .15s;
-}
-.kb-cta-boton:hover { background: var(--color-primario-hover, #1d4ed8); color: #fff; text-decoration: none; }
-[data-tema="oscuro"] .kb-cta-ticket { background: #1a1f2e; border-color: #2d3344; }
+.ayuda-footer-subtitulo { font-size: 13.5px; color: var(--color-texto-suave); margin: 4px 0 20px; }
+.ayuda-footer-acciones { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 [data-tema="oscuro"] .ticket-publico-confirmacion { background: #1a1f2e; border-color: #2d3344; }
 
 /* ---------- 36. Responsive ---------- */
