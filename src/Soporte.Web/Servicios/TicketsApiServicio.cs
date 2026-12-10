@@ -91,6 +91,9 @@ public class TicketsApiServicio : ITicketsApiServicio
     public Task<ResultadoOperacion<CalificacionCsatDto>> CalificarAsync(int ticketId, CrearCsatDto dto) =>
         _api.PostJsonAsync<CalificacionCsatDto>($"{Ruta}/{ticketId}/csat", dto);
 
+    public Task<ResultadoOperacion<TicketPublicoConfirmacionDto>> CrearPublicoAsync(CrearTicketPublicoDto dto) =>
+        _api.PostJsonAsync<TicketPublicoConfirmacionDto>($"{Ruta}/publico", dto);
+
     public Task<ResultadoOperacion<CalificacionCsatDto>> ObtenerCsatAsync(int ticketId) =>
         _api.GetAsync<CalificacionCsatDto>($"{Ruta}/{ticketId}/csat");
 }

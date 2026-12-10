@@ -17,7 +17,10 @@ public class Ticket
     public int CategoriaId { get; set; }
     public int PrioridadId { get; set; }
     public int EstadoId { get; set; }
-    public int ClienteId { get; set; }
+    public int? ClienteId { get; set; }
+
+    public string? NombreInvitado { get; set; }
+    public string? CorreoInvitado { get; set; }
 
     /// <summary>Null = ticket sin asignar (HU-04, HU-06).</summary>
     public int? AgenteAsignadoId { get; set; }

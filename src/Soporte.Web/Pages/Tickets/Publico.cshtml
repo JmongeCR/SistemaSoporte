@@ -1,0 +1,100 @@
+@page
+@model Soporte.Web.Pages.Tickets.PublicoModel
+@{
+    ViewData["Title"] = "Abrir ticket de soporte";
+    Layout = "_LayoutAyuda";
+}
+
+<div class="ticket-publico-contenedor">
+
+    @if (Model.Confirmacion is not null)
+    {
+        <div class="ticket-publico-confirmacion">
+            <div class="ticket-publico-icono-ok">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="9 12 11 14 15 10" />
+                </svg>
+            </div>
+            <h2 class="ticket-publico-titulo-ok">Solicitud registrada</h2>
+            <p class="ticket-publico-num">Tu ticket <strong>#@Model.Confirmacion.Id</strong> fue creado correctamente.</p>
+            @if (Model.Confirmacion.UsuarioAsociado)
+            {
+                <p class="ticket-publico-info">Lo podés seguir iniciando sesión en el portal.</p>
+            }
+            else
+            {
+                <p class="ticket-publico-info">Un agente te contactará al correo que indicaste.</p>
+            }
+            <div class="ticket-publico-acciones">
+                <a asp-page="/Ayuda/Index" class="boton-secundario">Volver al portal</a>
+                <a asp-page="/Tickets/Publico" class="boton-primario">Abrir otro ticket</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="ticket-publico-cabecera">
+            <a asp-page="/Ayuda/Index" class="ticket-publico-volver">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polyline points="15 18 9 12 15 6" />
+                </svg>
+                Volver al portal
+            </a>
+            <h1 class="ticket-publico-h1">Abrir un ticket de soporte</h1>
+            <p class="ticket-publico-subtitulo">Completá el formulario y un agente te ayudará a la brevedad.</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.MensajeError))
+        {
+            <div class="alerta alerta-error" role="alert">@Model.MensajeError</div>
+        }
+
+        <form method="post" class="ticket-publico-form" novalidate>
+            <div asp-validation-summary="All" class="alerta alerta-error"></div>
+            @Html.AntiForgeryToken()
+
+            <div class="campo-grupo">
+                <label asp-for="Ticket.Nombre" class="campo-etiqueta">Tu nombre</label>
+                <input asp-for="Ticket.Nombre" class="campo-texto" placeholder="Nombre completo" autocomplete="name" />
+                <span asp-validation-for="Ticket.Nombre" class="campo-error"></span>
+            </div>
+
+            <div class="campo-grupo">
+                <label asp-for="Ticket.Correo" class="campo-etiqueta">Correo electrónico</label>
+                <input asp-for="Ticket.Correo" type="email" class="campo-texto" placeholder="tucorreo@empresa.com" autocomplete="email" />
+                <span asp-validation-for="Ticket.Correo" class="campo-error"></span>
+            </div>
+
+            <div class="campo-grupo">
+                <label asp-for="Ticket.CategoriaId" class="campo-etiqueta">Categoría</label>
+                <select asp-for="Ticket.CategoriaId" asp-items="Model.Categorias" class="campo-select">
+                    <option value="">Seleccioná una categoría</option>
+                </select>
+                <span asp-validation-for="Ticket.CategoriaId" class="campo-error"></span>
+            </div>
+
+            <div class="campo-grupo">
+                <label asp-for="Ticket.Asunto" class="campo-etiqueta">Asunto</label>
+                <input asp-for="Ticket.Asunto" class="campo-texto" placeholder="Resumen breve del problema" />
+                <span asp-validation-for="Ticket.Asunto" class="campo-error"></span>
+            </div>
+
+            <div class="campo-grupo">
+                <label asp-for="Ticket.Descripcion" class="campo-etiqueta">Descripción</label>
+                <textarea asp-for="Ticket.Descripcion" class="campo-textarea campo-textarea-lg"
+                          rows="6" placeholder="Describí el problema con el mayor detalle posible…"></textarea>
+                <span asp-validation-for="Ticket.Descripcion" class="campo-error"></span>
+            </div>
+
+            <div class="ticket-publico-acciones">
+                <a asp-page="/Ayuda/Index" class="boton-secundario">Cancelar</a>
+                <button type="submit" class="boton-primario">Enviar solicitud</button>
+            </div>
+        </form>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

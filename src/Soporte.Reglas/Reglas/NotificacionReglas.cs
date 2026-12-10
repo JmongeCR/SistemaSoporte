@@ -48,7 +48,9 @@ public class NotificacionReglas : INotificacionReglas
             _ => (TipoNotificacion.CambioEstado, $"Tu ticket #{ticket.Id} cambió a {NombreEstado(nuevo)}")
         };
 
-        return Una(ticket.ClienteId, ticket.Id, tipo, mensaje, clave);
+        if (ticket.ClienteId is not int clienteIdEstado)
+            return Ninguna;
+        return Una(clienteIdEstado, ticket.Id, tipo, mensaje, clave);
     }
 
     public IReadOnlyList<NotificacionPendienteDto> PorComentario(Ticket ticket, Comentario comentario, UsuarioContextoDto autor)
@@ -65,13 +67,16 @@ public class NotificacionReglas : INotificacionReglas
                 : Ninguna;
         }
 
-        if (ticket.ClienteId == autor.UsuarioId)
+        if (ticket.ClienteId is not int clienteIdComentario)
+            return Ninguna;
+
+        if (clienteIdComentario == autor.UsuarioId)
             return Ninguna;
 
         return comentario.SolicitaInformacion
-            ? Una(ticket.ClienteId, ticket.Id, TipoNotificacion.SolicitudInformacion,
+            ? Una(clienteIdComentario, ticket.Id, TipoNotificacion.SolicitudInformacion,
                 $"Necesitamos información adicional sobre tu ticket #{ticket.Id}", clave)
-            : Una(ticket.ClienteId, ticket.Id, TipoNotificacion.RespuestaEquipo,
+            : Una(clienteIdComentario, ticket.Id, TipoNotificacion.RespuestaEquipo,
                 $"El equipo respondió a tu ticket #{ticket.Id}", clave);
     }
 

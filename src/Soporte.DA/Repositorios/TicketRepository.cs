@@ -51,7 +51,10 @@ public class TicketRepository : ITicketRepository
         if (!string.IsNullOrWhiteSpace(filtro.Texto))
         {
             var texto = filtro.Texto.Trim();
-            consulta = consulta.Where(t => t.Asunto.Contains(texto) || t.Cliente!.Nombre.Contains(texto));
+            consulta = consulta.Where(t => t.Asunto.Contains(texto)
+                                        || (t.Cliente != null && t.Cliente.Nombre.Contains(texto))
+                                        || (t.NombreInvitado != null && t.NombreInvitado.Contains(texto))
+                                        || (t.CorreoInvitado != null && t.CorreoInvitado.Contains(texto)));
         }
 
         var total = await consulta.CountAsync();
@@ -73,7 +76,7 @@ public class TicketRepository : ITicketRepository
                 Prioridad = t.Prioridad!.Nombre,
                 EstadoId = t.EstadoId,
                 Estado = t.Estado!.Nombre,
-                Cliente = t.Cliente!.Nombre,
+                Cliente = t.Cliente != null ? t.Cliente.Nombre : (t.NombreInvitado ?? "Invitado"),
                 AgenteAsignado = t.AgenteAsignado != null ? t.AgenteAsignado.Nombre : null,
                 FechaCreacion = t.FechaCreacion,
                 FechaActualizacion = t.FechaActualizacion,
@@ -123,7 +126,8 @@ public class TicketRepository : ITicketRepository
                 EstadoId = t.EstadoId,
                 Estado = t.Estado!.Nombre,
                 ClienteId = t.ClienteId,
-                Cliente = t.Cliente!.Nombre,
+                Cliente = t.Cliente != null ? t.Cliente.Nombre : (t.NombreInvitado ?? "Invitado"),
+                CorreoInvitado = t.CorreoInvitado,
                 AgenteAsignadoId = t.AgenteAsignadoId,
                 AgenteAsignado = t.AgenteAsignado != null ? t.AgenteAsignado.Nombre : null,
                 FechaCreacion = t.FechaCreacion,

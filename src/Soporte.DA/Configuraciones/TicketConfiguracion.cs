@@ -20,9 +20,13 @@ public class TicketConfiguracion : IEntityTypeConfiguration<Ticket>
         builder.HasOne(t => t.Estado).WithMany().HasForeignKey(t => t.EstadoId);
 
         // Dos relaciones hacia Usuario: se nombran explícitamente para que EF no las confunda.
+        builder.Property(t => t.NombreInvitado).HasMaxLength(100);
+        builder.Property(t => t.CorreoInvitado).HasMaxLength(200);
+
         builder.HasOne(t => t.Cliente)
                .WithMany()
                .HasForeignKey(t => t.ClienteId)
+               .IsRequired(false)
                .HasConstraintName("FK_Ticket_Cliente");
 
         builder.HasOne(t => t.AgenteAsignado)

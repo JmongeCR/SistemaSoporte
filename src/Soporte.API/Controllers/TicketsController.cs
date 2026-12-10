@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Soporte.Abstracciones.DTOs;
 using Soporte.Abstracciones.Interfaces.Flujo;
@@ -120,5 +121,18 @@ public class TicketsController : SoporteControllerBase
 
         var resultado = await _ticketFlujo.TomarAsync(id, usuario);
         return resultado.Exito ? NoContent() : RespuestaError(resultado);
+    }
+
+    /// <summary>Crea un ticket desde el formulario público sin autenticación.</summary>
+    [AllowAnonymous]
+    [HttpPost("publico")]
+    [ProducesResponseType(typeof(TicketPublicoConfirmacionDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<TicketPublicoConfirmacionDto>> CrearPublicoAsync([FromBody] CrearTicketPublicoDto dto)
+    {
+        var resultado = await _ticketFlujo.CrearPublicoAsync(dto);
+        return resultado.Exito
+            ? StatusCode(StatusCodes.Status201Created, resultado.Datos)
+            : RespuestaError(resultado);
     }
 }

@@ -24,4 +24,5 @@ public interface ITicketsApiServicio
     Task<ResultadoOperacion<ArchivoDescargaDto>> DescargarAdjuntoAsync(int adjuntoId);
     Task<ResultadoOperacion<CalificacionCsatDto>> CalificarAsync(int ticketId, CrearCsatDto dto);
     Task<ResultadoOperacion<CalificacionCsatDto>> ObtenerCsatAsync(int ticketId);
+    Task<ResultadoOperacion<TicketPublicoConfirmacionDto>> CrearPublicoAsync(CrearTicketPublicoDto dto);
 }

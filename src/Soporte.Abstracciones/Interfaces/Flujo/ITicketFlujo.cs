@@ -13,4 +13,5 @@ public interface ITicketFlujo
     Task<ResultadoOperacion<TicketDetalleDto>> CrearAsync(CrearTicketDto dto, IReadOnlyList<ArchivoEntranteDto> adjuntos, UsuarioContextoDto usuario);
     Task<ResultadoOperacion<TicketDetalleDto>> ActualizarAsync(int id, ActualizarTicketDto dto, UsuarioContextoDto usuario);
     Task<ResultadoOperacion> TomarAsync(int id, UsuarioContextoDto usuario);
+    Task<ResultadoOperacion<TicketPublicoConfirmacionDto>> CrearPublicoAsync(CrearTicketPublicoDto dto);
 }

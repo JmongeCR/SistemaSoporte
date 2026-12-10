@@ -131,6 +131,17 @@ else
     }
 }
 
+@if (!autenticado)
+{
+    <section class="kb-cta-ticket">
+        <div class="kb-cta-ticket-inner">
+            <p class="kb-cta-titulo">¿No encontraste lo que buscabas?</p>
+            <p class="kb-cta-descripcion">Envíanos tu consulta y un agente te responderá a la brevedad.</p>
+            <a asp-page="/Tickets/Publico" class="kb-cta-boton">Abrir un ticket de soporte</a>
+        </div>
+    </section>
+}
+
 @section Scripts {
 <script>
 (function () {

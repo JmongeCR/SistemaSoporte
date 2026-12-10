@@ -22,6 +22,7 @@ public class TicketFlujo : ITicketFlujo
     private readonly IAdjuntoReglas _adjuntoReglas;
     private readonly INotificacionReglas _notificacionReglas;
     private readonly IAdjuntoFlujo _adjuntoFlujo;
+    private readonly IUsuarioRepository _usuarios;
 
     public TicketFlujo(
         ITicketRepository tickets,
@@ -33,7 +34,8 @@ public class TicketFlujo : ITicketFlujo
         IComentarioReglas comentarioReglas,
         IAdjuntoReglas adjuntoReglas,
         INotificacionReglas notificacionReglas,
-        IAdjuntoFlujo adjuntoFlujo)
+        IAdjuntoFlujo adjuntoFlujo,
+        IUsuarioRepository usuarios)
     {
         _tickets = tickets;
         _catalogos = catalogos;
@@ -45,6 +47,7 @@ public class TicketFlujo : ITicketFlujo
         _adjuntoReglas = adjuntoReglas;
         _notificacionReglas = notificacionReglas;
         _adjuntoFlujo = adjuntoFlujo;
+        _usuarios = usuarios;
     }
 
     public async Task<ResultadoPaginado<TicketResumenDto>> ListarAsync(FiltroTicketsDto filtro, UsuarioContextoDto usuario)
@@ -250,5 +253,38 @@ public class TicketFlujo : ITicketFlujo
     {
         rowVersion = new byte[8];
         return Convert.TryFromBase64String(valor, rowVersion, out var bytes) && bytes == rowVersion.Length;
+    }
+
+    public async Task<ResultadoOperacion<TicketPublicoConfirmacionDto>> CrearPublicoAsync(CrearTicketPublicoDto dto)
+    {
+        if (!await _catalogos.ExisteCategoriaActivaAsync(dto.CategoriaId))
+            return ResultadoOperacion<TicketPublicoConfirmacionDto>.Fallo("La categoría seleccionada no existe.");
+
+        var usuarioExistente = await _usuarios.ObtenerPorCorreoAsync(dto.Correo.Trim().ToLowerInvariant());
+
+        var ahora = DateTime.UtcNow;
+        var ticket = new Ticket
+        {
+            Asunto       = dto.Asunto.Trim(),
+            Descripcion  = dto.Descripcion.Trim(),
+            CategoriaId  = dto.CategoriaId,
+            PrioridadId  = (int)PrioridadTipo.Media,
+            EstadoId     = (int)EstadoTicketTipo.Abierto,
+            ClienteId    = usuarioExistente?.Id,
+            NombreInvitado = usuarioExistente is null ? dto.Nombre.Trim() : null,
+            CorreoInvitado = usuarioExistente is null ? dto.Correo.Trim().ToLowerInvariant() : null,
+            FechaCreacion = ahora
+        };
+
+        var id = await _tickets.CrearAsync(ticket);
+
+        return ResultadoOperacion<TicketPublicoConfirmacionDto>.Ok(
+            new TicketPublicoConfirmacionDto
+            {
+                Id              = id,
+                Asunto          = ticket.Asunto,
+                UsuarioAsociado = usuarioExistente is not null
+            },
+            $"Tu solicitud fue registrada con el número #{id}.");
     }
 }

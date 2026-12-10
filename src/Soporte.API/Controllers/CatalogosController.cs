@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Soporte.Abstracciones.DTOs;
 using Soporte.Abstracciones.Interfaces.Flujo;
@@ -21,6 +22,7 @@ public class CatalogosController : SoporteControllerBase
     }
 
     /// <summary>Categorías activas.</summary>
+    [AllowAnonymous]
     [HttpGet("categorias")]
     [ProducesResponseType(typeof(IReadOnlyList<CatalogoDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<CatalogoDto>>> ListarCategoriasAsync() =>
