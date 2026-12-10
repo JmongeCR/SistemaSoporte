@@ -1,7 +1,10 @@
+using System.Net;
+using System.Security.Cryptography;
 using Soporte.Abstracciones.DTOs;
 using Soporte.Abstracciones.Enumeraciones;
 using Soporte.Abstracciones.Interfaces.DA;
 using Soporte.Abstracciones.Interfaces.Flujo;
+using Soporte.Abstracciones.Interfaces.Infraestructura;
 using Soporte.Abstracciones.Interfaces.Reglas;
 using Soporte.Abstracciones.Modelos;
 
@@ -23,6 +26,8 @@ public class TicketFlujo : ITicketFlujo
     private readonly INotificacionReglas _notificacionReglas;
     private readonly IAdjuntoFlujo _adjuntoFlujo;
     private readonly IUsuarioRepository _usuarios;
+    private readonly ISeguridadContrasenas _seguridad;
+    private readonly IEnvioCorreo _correo;
 
     public TicketFlujo(
         ITicketRepository tickets,
@@ -35,7 +40,9 @@ public class TicketFlujo : ITicketFlujo
         IAdjuntoReglas adjuntoReglas,
         INotificacionReglas notificacionReglas,
         IAdjuntoFlujo adjuntoFlujo,
-        IUsuarioRepository usuarios)
+        IUsuarioRepository usuarios,
+        ISeguridadContrasenas seguridad,
+        IEnvioCorreo correo)
     {
         _tickets = tickets;
         _catalogos = catalogos;
@@ -48,6 +55,8 @@ public class TicketFlujo : ITicketFlujo
         _notificacionReglas = notificacionReglas;
         _adjuntoFlujo = adjuntoFlujo;
         _usuarios = usuarios;
+        _seguridad = seguridad;
+        _correo = correo;
     }
 
     public async Task<ResultadoPaginado<TicketResumenDto>> ListarAsync(FiltroTicketsDto filtro, UsuarioContextoDto usuario)
@@ -260,31 +269,145 @@ public class TicketFlujo : ITicketFlujo
         if (!await _catalogos.ExisteCategoriaActivaAsync(dto.CategoriaId))
             return ResultadoOperacion<TicketPublicoConfirmacionDto>.Fallo("La categoría seleccionada no existe.");
 
-        var usuarioExistente = await _usuarios.ObtenerPorCorreoAsync(dto.Correo.Trim().ToLowerInvariant());
+        var correo = dto.Correo.Trim().ToLowerInvariant();
+        var usuarioExistente = await _usuarios.ObtenerPorCorreoAsync(correo);
+
+        string? contrasenaTemporal = null;
+        bool cuentaCreada = false;
+
+        if (usuarioExistente is null)
+        {
+            contrasenaTemporal = GenerarContrasena();
+            var nuevoUsuario = new Usuario
+            {
+                Nombre            = dto.Nombre.Trim(),
+                Correo            = correo,
+                PasswordHash      = _seguridad.GenerarHash(contrasenaTemporal),
+                RolId             = (int)RolTipo.Cliente,
+                Activo            = true,
+                FechaCreacion     = DateTime.UtcNow,
+                ContrasenaVersion = 1
+            };
+            await _usuarios.CrearAsync(nuevoUsuario);
+            usuarioExistente = nuevoUsuario;
+            cuentaCreada = true;
+        }
 
         var ahora = DateTime.UtcNow;
         var ticket = new Ticket
         {
-            Asunto       = dto.Asunto.Trim(),
-            Descripcion  = dto.Descripcion.Trim(),
-            CategoriaId  = dto.CategoriaId,
-            PrioridadId  = (int)PrioridadTipo.Media,
-            EstadoId     = (int)EstadoTicketTipo.Abierto,
-            ClienteId    = usuarioExistente?.Id,
-            NombreInvitado = usuarioExistente is null ? dto.Nombre.Trim() : null,
-            CorreoInvitado = usuarioExistente is null ? dto.Correo.Trim().ToLowerInvariant() : null,
+            Asunto        = dto.Asunto.Trim(),
+            Descripcion   = dto.Descripcion.Trim(),
+            CategoriaId   = dto.CategoriaId,
+            PrioridadId   = (int)PrioridadTipo.Media,
+            EstadoId      = (int)EstadoTicketTipo.Abierto,
+            ClienteId     = usuarioExistente.Id,
             FechaCreacion = ahora
         };
 
         var id = await _tickets.CrearAsync(ticket);
 
+        await EnviarCorreoTicketPublicoAsync(
+            destinatario: correo,
+            nombre: dto.Nombre.Trim(),
+            ticketId: id,
+            asuntoTicket: ticket.Asunto,
+            cuentaCreada: cuentaCreada,
+            contrasenaTemporal: contrasenaTemporal);
+
         return ResultadoOperacion<TicketPublicoConfirmacionDto>.Ok(
             new TicketPublicoConfirmacionDto
             {
-                Id              = id,
-                Asunto          = ticket.Asunto,
-                UsuarioAsociado = usuarioExistente is not null
+                Id               = id,
+                Asunto           = ticket.Asunto,
+                UsuarioExistente = !cuentaCreada,
+                CuentaCreada     = cuentaCreada,
+                CorreoCuenta     = cuentaCreada ? correo : null
             },
             $"Tu solicitud fue registrada con el número #{id}.");
+    }
+
+    private async Task EnviarCorreoTicketPublicoAsync(
+        string destinatario, string nombre, int ticketId, string asuntoTicket,
+        bool cuentaCreada, string? contrasenaTemporal)
+    {
+        var nombreEnc  = WebUtility.HtmlEncode(nombre);
+        var asuntoEnc  = WebUtility.HtmlEncode(asuntoTicket);
+        var correoEnc  = WebUtility.HtmlEncode(destinatario);
+
+        var bloqueCredenciales = cuentaCreada
+            ? $"""
+              <p style="font-size:14px;color:#4a5568;line-height:1.7;margin:0 0 16px">
+                Se creó automáticamente una cuenta para que puedas hacer seguimiento.
+                Tus credenciales de acceso son:
+              </p>
+              <table cellpadding="0" cellspacing="0" role="presentation"
+                     style="margin:0 0 20px;border:1px solid #e2e8f0;border-radius:6px;
+                            width:100%;border-collapse:collapse">
+                <tr>
+                  <td style="padding:11px 16px;font-size:13px;font-weight:600;color:#64748b;
+                             border-bottom:1px solid #e2e8f0;width:110px">Correo</td>
+                  <td style="padding:11px 16px;font-size:14px;font-weight:600;color:#1e293b;
+                             border-bottom:1px solid #e2e8f0;font-family:monospace">{correoEnc}</td>
+                </tr>
+                <tr>
+                  <td style="padding:11px 16px;font-size:13px;font-weight:600;color:#64748b">Contraseña</td>
+                  <td style="padding:11px 16px;font-size:14px;font-weight:600;color:#1e293b;
+                             font-family:monospace">{WebUtility.HtmlEncode(contrasenaTemporal!)}</td>
+                </tr>
+              </table>
+              <p style="font-size:12px;color:#94a3b8;margin:0 0 24px">
+                Podés cambiar la contraseña desde tu perfil luego de iniciar sesión.
+              </p>
+              """
+            : $"""
+              <p style="font-size:14px;color:#4a5568;line-height:1.7;margin:0 0 24px">
+                Podés hacer seguimiento iniciando sesión en el portal con tu cuenta habitual.
+              </p>
+              """;
+
+        var cuerpo = $"""
+            <p style="font-size:15px;color:#1e3a5f;margin:0 0 10px">
+              Hola, <strong>{nombreEnc}</strong>:
+            </p>
+            <p style="font-size:14px;color:#4a5568;line-height:1.7;margin:0 0 20px">
+              Recibimos tu solicitud de soporte. A continuación los detalles:
+            </p>
+            <table cellpadding="0" cellspacing="0" role="presentation"
+                   style="margin:0 0 24px;border:1px solid #e2e8f0;border-radius:6px;
+                          width:100%;border-collapse:collapse">
+              <tr>
+                <td style="padding:11px 16px;font-size:13px;font-weight:600;color:#64748b;
+                           border-bottom:1px solid #e2e8f0;width:110px">N.º de ticket</td>
+                <td style="padding:11px 16px;font-size:14px;font-weight:700;color:#1e3a5f;
+                           border-bottom:1px solid #e2e8f0">#{ticketId}</td>
+              </tr>
+              <tr>
+                <td style="padding:11px 16px;font-size:13px;font-weight:600;color:#64748b">Asunto</td>
+                <td style="padding:11px 16px;font-size:14px;color:#1e293b">{asuntoEnc}</td>
+              </tr>
+            </table>
+            {bloqueCredenciales}
+            <p style="font-size:13px;color:#64748b;line-height:1.6;margin:0">
+              Un agente revisará tu solicitud a la brevedad.
+            </p>
+            """;
+
+        await _correo.EnviarAsync(
+            destinatario,
+            $"Ticket #{ticketId} registrado — {asuntoTicket}",
+            cuerpo);
+    }
+
+    private static string GenerarContrasena()
+    {
+        const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#";
+        return string.Create(10, chars, static (span, src) =>
+        {
+            Span<byte> bytes = stackalloc byte[10];
+            RandomNumberGenerator.Fill(bytes);
+            for (int i = 0; i < span.Length; i++)
+                span[i] = src[bytes[i] % src.Length];
+        });
     }
 }

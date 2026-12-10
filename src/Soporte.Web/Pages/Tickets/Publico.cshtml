@@ -19,13 +19,19 @@
             </div>
             <h2 class="ticket-pub-ok-titulo">Solicitud registrada</h2>
             <p>Tu ticket <strong>#@Model.Confirmacion.Id</strong> fue creado correctamente.</p>
-            @if (Model.Confirmacion.UsuarioAsociado)
+            @if (Model.Confirmacion.CuentaCreada)
             {
-                <p class="texto-suave">Podés hacer seguimiento iniciando sesión en el portal.</p>
+                <div class="ticket-pub-email-aviso">
+                    <span class="ticket-pub-email-icono">✉</span>
+                    <div>
+                        <p class="ticket-pub-email-titulo">Revisá tu correo</p>
+                        <p class="ticket-pub-email-subtitulo">Te enviamos las credenciales de acceso a <strong>@Model.Confirmacion.CorreoCuenta</strong> para que puedas hacer seguimiento de tu ticket.</p>
+                    </div>
+                </div>
             }
             else
             {
-                <p class="texto-suave">Un agente te contactará al correo que indicaste.</p>
+                <p class="texto-suave">Podés hacer seguimiento iniciando sesión en el portal.</p>
             }
             <div class="ticket-pub-ok-acciones">
                 <a asp-page="/Ayuda/Index" class="boton-secundario">Volver al portal</a>

@@ -25,7 +25,9 @@ public class TicketFlujoPruebas
             new AdjuntoReglas(),
             new NotificacionReglas(),
             new AdjuntoFlujoFalso(),
-            new UsuarioRepositoryFalso());
+            new UsuarioRepositoryFalso(),
+            new SeguridadContrasenas(),
+            new EnvioCorreoFalso());
         return (flujo, tickets);
     }
 

@@ -89,6 +89,13 @@ public class UsuarioRepository : IUsuarioRepository
             .ToListAsync();
     }
 
+    public async Task<int> CrearAsync(Usuario usuario)
+    {
+        _contexto.Usuarios.Add(usuario);
+        await _contexto.SaveChangesAsync();
+        return usuario.Id;
+    }
+
     public async Task GuardarPermisosAsync(int usuarioId, IReadOnlyList<UsuarioPermiso> overrides)
     {
         await _contexto.UsuariosPermisos

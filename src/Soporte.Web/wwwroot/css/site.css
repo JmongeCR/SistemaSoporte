@@ -2397,7 +2397,23 @@ details[open] > .ayuda-pregunta::after { transform: rotate(-180deg); }
 .ticket-pub-ok-icono { color: #16a34a; margin-bottom: 14px; }
 .ticket-pub-ok-titulo { font-size: 20px; font-weight: 700; color: var(--color-texto); margin: 0 0 10px; }
 .ticket-pub-ok-acciones { display: flex; justify-content: center; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+.ticket-pub-email-aviso {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: #f0f7ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 12px 0 0;
+    text-align: left;
+}
+.ticket-pub-email-icono { font-size: 22px; line-height: 1; flex-shrink: 0; margin-top: 2px; }
+.ticket-pub-email-titulo { font-size: 14px; font-weight: 700; color: #1e3a5f; margin: 0 0 4px; }
+.ticket-pub-email-subtitulo { font-size: 13px; color: #4a5568; line-height: 1.6; margin: 0; }
 [data-tema="oscuro"] .ticket-pub-caja { background: #0c1020; border-color: #2d3344; }
+[data-tema="oscuro"] .ticket-pub-email-aviso { background: #0d1f38; border-color: #1e40af; }
+[data-tema="oscuro"] .ticket-pub-email-titulo { color: #93c5fd; }
 
 .ayuda-footer-subtitulo { font-size: 13.5px; color: var(--color-texto-suave); margin: 4px 0 20px; }
 .ayuda-footer-acciones { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }

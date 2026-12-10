@@ -2,6 +2,7 @@ using Soporte.Abstracciones.DTOs;
 using Soporte.Abstracciones.Enumeraciones;
 using Soporte.Abstracciones.Interfaces.DA;
 using Soporte.Abstracciones.Interfaces.Flujo;
+using Soporte.Abstracciones.Interfaces.Infraestructura;
 using Soporte.Abstracciones.Modelos;
 
 namespace Soporte.Pruebas.Dobles;
@@ -117,6 +118,7 @@ public class UsuarioRepositoryFalso : IUsuarioRepository
     public Task<Usuario?> ObtenerPorIdAsync(int id) => Task.FromResult<Usuario?>(id is 3 or 4
         ? new Usuario { Id = id, RolId = (int)RolTipo.Agente, Activo = true }
         : new Usuario { Id = id, RolId = (int)RolTipo.Cliente, Activo = true });
+    public Task<int> CrearAsync(Usuario usuario) { usuario.Id = 99; return Task.FromResult(99); }
     public Task<IReadOnlyList<UsuarioDto>> ListarAsync(FiltroUsuariosDto filtro) => throw new NotSupportedException();
     public Task<Usuario?> ObtenerPorCorreoAsync(string correo) => throw new NotSupportedException();
     public Task<int> ContarPorRolAsync(int rolId) => throw new NotSupportedException();
@@ -135,4 +137,14 @@ public class AdjuntoFlujoFalso : IAdjuntoFlujo
         throw new NotSupportedException();
     public Task<ResultadoOperacion<ArchivoDescargaDto>> DescargarAsync(int adjuntoId, UsuarioContextoDto usuario) =>
         throw new NotSupportedException();
+}
+
+public class EnvioCorreoFalso : IEnvioCorreo
+{
+    public List<(string Destinatario, string Asunto, string Cuerpo)> Enviados { get; } = new();
+    public Task EnviarAsync(string destinatario, string asunto, string cuerpoHtml)
+    {
+        Enviados.Add((destinatario, asunto, cuerpoHtml));
+        return Task.CompletedTask;
+    }
 }

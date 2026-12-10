@@ -41,6 +41,7 @@ public class AutenticacionFlujoPruebas
             Usuario.ContrasenaVersion++;
             return Task.CompletedTask;
         }
+        public Task<int> CrearAsync(Usuario usuario) => throw new NotSupportedException();
         public Task<IReadOnlyList<UsuarioDto>> ListarAsync(FiltroUsuariosDto filtro) => throw new NotSupportedException();
         public Task<int> ContarPorRolAsync(int rolId) => throw new NotSupportedException();
         public Task ActualizarRolAsync(int usuarioId, int rolId) => throw new NotSupportedException();
