@@ -4,12 +4,14 @@
     ViewData["Title"] = Model.Ticket is null ? "Ticket" : $"#{Model.Ticket.Id} {Model.Ticket.Asunto}";
     var t = Model.Ticket;
     // Todos los adjuntos: los directos del ticket + los de comentarios no internos
-    var todosLosAdjuntos = t is null ? new List<Soporte.Abstracciones.DTOs.AdjuntoDto>()
-        : t.Adjuntos
+    IReadOnlyList<Soporte.Abstracciones.DTOs.AdjuntoDto> todosLosAdjuntos = t is null
+        ? Array.Empty<Soporte.Abstracciones.DTOs.AdjuntoDto>()
+        : (IReadOnlyList<Soporte.Abstracciones.DTOs.AdjuntoDto>)t.Adjuntos
             .Concat(t.Comentarios.Where(c => !c.EsNotaInterna || Model.PuedeGestionar)
                                  .SelectMany(c => c.Adjuntos))
             .OrderBy(a => a.FechaSubida)
-            .ToList();
+            .ToArray();
+    var conteoAdjuntos = todosLosAdjuntos.Count;
 }
 
 @if (TempData["MensajeExito"] is string exito)
@@ -188,7 +190,7 @@
         </button>
         <button class="expediente-tab" role="tab" aria-selected="false" aria-controls="panel-adjuntos" id="tab-adjuntos" data-tab="adjuntos">
             Archivos adjuntos
-            @if (todosLosAdjuntos.Count > 0) { <span class="chip-sistema">@todosLosAdjuntos.Count</span> }
+            @if (conteoAdjuntos > 0) { <span class="chip-sistema">@conteoAdjuntos</span> }
         </button>
         <button class="expediente-tab" role="tab" aria-selected="false" aria-controls="panel-kb" id="tab-kb" data-tab="kb">
             Artículos vinculados
@@ -460,7 +462,7 @@
     <div id="panel-adjuntos" class="expediente-panel" role="tabpanel" aria-labelledby="tab-adjuntos" hidden>
         <section class="expediente-seccion">
             <h2 class="expediente-seccion-titulo">Archivos adjuntos</h2>
-            @if (todosLosAdjuntos.Count == 0)
+            @if (conteoAdjuntos == 0)
             {
                 <div class="estado-vacio" style="padding:32px 0">
                     <div class="estado-vacio-icono">
