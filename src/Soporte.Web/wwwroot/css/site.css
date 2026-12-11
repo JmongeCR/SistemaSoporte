@@ -2204,7 +2204,7 @@ details[open] > .ayuda-pregunta::after { transform: rotate(-180deg); }
 .cuenta-subtitulo {
     font-size: 14px;
     color: var(--color-texto-suave);
-    margin: -16px 0 24px;
+    margin: 4px 0 24px;
 }
 
 /* titulo-seccion: h2 de sección en Perfil y similares */
