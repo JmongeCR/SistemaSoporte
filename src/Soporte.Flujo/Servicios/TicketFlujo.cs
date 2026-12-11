@@ -211,6 +211,7 @@ public class TicketFlujo : ITicketFlujo
                     ? _notificacionReglas.PorComentario(ticket, comentario, usuario)
                     : Array.Empty<NotificacionPendienteDto>();
             await _notificaciones.CrearAsync(NotificacionesMapeo.AEntidades(pendientes));
+            await EnviarCorreosPorNotificacionesAsync(pendientes, ticket);
 
             return ResultadoOperacion<TicketDetalleDto>.Ok(await ObtenerDetalleAsync(id, usuario), "Ticket actualizado correctamente.");
         });
@@ -392,6 +393,45 @@ public class TicketFlujo : ITicketFlujo
             destinatario,
             $"Ticket #{ticketId} registrado — {asuntoTicket}",
             cuerpo);
+    }
+
+    private async Task EnviarCorreosPorNotificacionesAsync(
+        IReadOnlyList<NotificacionPendienteDto> pendientes, Ticket ticket)
+    {
+        foreach (var n in pendientes)
+        {
+            var usuario = await _usuarios.ObtenerPorIdAsync(n.UsuarioId);
+            if (usuario is null) continue;
+
+            var nombreEnc  = System.Net.WebUtility.HtmlEncode(usuario.Nombre);
+            var mensajeEnc = System.Net.WebUtility.HtmlEncode(n.Mensaje);
+            var asuntoEnc  = System.Net.WebUtility.HtmlEncode(ticket.Asunto);
+
+            var cuerpo = $"""
+                <p style="font-size:15px;color:#1e3a5f;margin:0 0 10px">
+                  Hola, <strong>{nombreEnc}</strong>:
+                </p>
+                <p style="font-size:14px;color:#4a5568;line-height:1.7;margin:0 0 20px">
+                  {mensajeEnc}
+                </p>
+                <table cellpadding="0" cellspacing="0" role="presentation"
+                       style="margin:0 0 24px;border:1px solid #e2e8f0;border-radius:6px;
+                              width:100%;border-collapse:collapse">
+                  <tr>
+                    <td style="padding:11px 16px;font-size:13px;font-weight:600;color:#64748b;
+                               border-bottom:1px solid #e2e8f0;width:110px">N.º de ticket</td>
+                    <td style="padding:11px 16px;font-size:14px;font-weight:700;color:#1e3a5f;
+                               border-bottom:1px solid #e2e8f0">#{ticket.Id}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:11px 16px;font-size:13px;font-weight:600;color:#64748b">Asunto</td>
+                    <td style="padding:11px 16px;font-size:14px;color:#1e293b">{asuntoEnc}</td>
+                  </tr>
+                </table>
+                """;
+
+            await _correo.EnviarAsync(usuario.Correo, n.Mensaje, cuerpo);
+        }
     }
 
     private static string GenerarContrasena()
