@@ -389,10 +389,14 @@ public class TicketFlujo : ITicketFlujo
             </p>
             """;
 
-        await _correo.EnviarAsync(
-            destinatario,
-            $"Ticket #{ticketId} registrado — {asuntoTicket}",
-            cuerpo);
+        try
+        {
+            await _correo.EnviarAsync(
+                destinatario,
+                $"Ticket #{ticketId} registrado — {asuntoTicket}",
+                cuerpo);
+        }
+        catch { /* el correo es secundario; el ticket ya fue guardado */ }
     }
 
     private async Task EnviarCorreosPorNotificacionesAsync(
@@ -430,7 +434,8 @@ public class TicketFlujo : ITicketFlujo
                 </table>
                 """;
 
-            await _correo.EnviarAsync(usuario.Correo, n.Mensaje, cuerpo);
+            try { await _correo.EnviarAsync(usuario.Correo, n.Mensaje, cuerpo); }
+            catch { /* el correo es secundario; la notificación ya fue guardada */ }
         }
     }
 
