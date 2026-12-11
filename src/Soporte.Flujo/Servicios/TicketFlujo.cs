@@ -176,18 +176,15 @@ public class TicketFlujo : ITicketFlujo
         {
             var ahora = DateTime.UtcNow;
 
-            HistorialTicket? historial = null;
-            if (cambiaEstado)
+            // Se genera una entrada de historial para cualquier cambio (estado o datos administrativos).
+            var historial = new HistorialTicket
             {
-                historial = new HistorialTicket
-                {
-                    UsuarioId = usuario.UsuarioId,
-                    EstadoAnteriorId = estadoAnteriorId,
-                    EstadoNuevoId = dto.EstadoId,
-                    FechaCambio = ahora
-                };
-                ticket.Historial.Add(historial);
-            }
+                UsuarioId = usuario.UsuarioId,
+                EstadoAnteriorId = estadoAnteriorId,
+                EstadoNuevoId = dto.EstadoId,
+                FechaCambio = ahora
+            };
+            ticket.Historial.Add(historial);
 
             // Mensaje público que acompaña el cambio (ej. explicación de la resolución).
             Comentario? comentario = null;
@@ -202,15 +199,13 @@ public class TicketFlujo : ITicketFlujo
             ticket.CategoriaId = dto.CategoriaId;
             ticket.AgenteAsignadoId = dto.AgenteAsignadoId;
 
-            // Prioridad, categoría o agente son datos administrativos: no cuentan como avance visible.
-            if (cambiaEstado || comentario is not null)
-                ticket.FechaActualizacion = ahora;
+            ticket.FechaActualizacion = ahora;
 
             if (!await _tickets.ActualizarAsync(ticket, rowVersion))
                 return ResultadoOperacion<TicketDetalleDto>.Conflicto(MensajeConflicto);
 
-            // Un cambio de estado con explicación es un único evento: una sola notificación.
-            var pendientes = historial is not null
+            // Notificar solo si cambió el estado o si hay mensaje público.
+            var pendientes = cambiaEstado
                 ? _notificacionReglas.PorCambioEstado(ticket, estadoAnteriorId, dto.EstadoId, historial.Id, usuario, comentario is not null)
                 : comentario is not null
                     ? _notificacionReglas.PorComentario(ticket, comentario, usuario)

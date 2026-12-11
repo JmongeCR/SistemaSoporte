@@ -227,6 +227,10 @@
                                 {
                                     <span><strong>@evento.Usuario</strong> creó el ticket</span>
                                 }
+                                else if (evento.EstadoAnterior == evento.EstadoNuevo)
+                                {
+                                    <span><strong>@evento.Usuario</strong> actualizó los datos del ticket</span>
+                                }
                                 else
                                 {
                                     <span><strong>@evento.Usuario</strong> cambió el estado a <span class="pill @Formato.ClaseEstado(evento.EstadoNuevoId)">@evento.EstadoNuevo</span></span>
@@ -406,6 +410,10 @@
                                 @if (evento.EstadoAnterior is null)
                                 {
                                     <span><strong>@evento.Usuario</strong> creó el ticket</span>
+                                }
+                                else if (evento.EstadoAnterior == evento.EstadoNuevo)
+                                {
+                                    <span><strong>@evento.Usuario</strong> actualizó los datos del ticket</span>
                                 }
                                 else
                                 {

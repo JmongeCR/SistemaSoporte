@@ -51,10 +51,12 @@ public class TicketRepository : ITicketRepository
         if (!string.IsNullOrWhiteSpace(filtro.Texto))
         {
             var texto = filtro.Texto.Trim();
+            var esNumero = int.TryParse(texto.TrimStart('#'), out var idBuscado);
             consulta = consulta.Where(t => t.Asunto.Contains(texto)
                                         || (t.Cliente != null && t.Cliente.Nombre.Contains(texto))
                                         || (t.NombreInvitado != null && t.NombreInvitado.Contains(texto))
-                                        || (t.CorreoInvitado != null && t.CorreoInvitado.Contains(texto)));
+                                        || (t.CorreoInvitado != null && t.CorreoInvitado.Contains(texto))
+                                        || (esNumero && t.Id == idBuscado));
         }
 
         var total = await consulta.CountAsync();
